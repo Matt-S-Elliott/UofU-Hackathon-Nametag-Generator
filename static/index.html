@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nametag 3MF Generator</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Local 3D Print Workflow</p>
+          <h1>Nametag 3MF Generator</h1>
+          <p class="lede">Load a folder with one CSV and its image assets, preview each nametag, and export a multi-object plate you can open in PrusaSlicer.</p>
+        </div>
+        <div class="export-panel">
+          <div class="export-grid">
+            <label title="How many nametag columns to place on each exported file. Set both rows and columns to make multi-file grid exports.">Export columns
+              <input id="exportColumns" type="number" step="1" min="0" value="0" title="How many nametag columns to place on each exported file. Set both rows and columns to make multi-file grid exports.">
+            </label>
+            <label title="How many nametag rows to place on each exported file. Set both rows and columns to make multi-file grid exports.">Export rows
+              <input id="exportRows" type="number" step="1" min="0" value="0" title="How many nametag rows to place on each exported file. Set both rows and columns to make multi-file grid exports.">
+            </label>
+          </div>
+          <button id="exportButton" class="primary-button" disabled title="Export the valid nametags as one or more .3mf files for PrusaSlicer, bundled into a .zip when needed.">Export plate .3mf</button>
+        </div>
+      </section>
+
+      <section class="panel import-panel">
+        <div class="panel-head">
+          <h2>Folder Import</h2>
+          <p>Choose one folder that contains a single CSV file and any image assets it references.</p>
+        </div>
+        <div class="import-controls">
+          <input id="csvDisplay" type="text" placeholder="No folder selected" readonly title="Shows the folder currently selected for import. The folder should contain exactly one CSV file plus any referenced images.">
+          <button id="loadCsvButton" title="Open a folder browser and choose the folder that contains one CSV file and any image assets referenced by filename in that CSV.">Browse Folder</button>
+        </div>
+        <input id="csvFileInput" type="file" webkitdirectory directory multiple hidden>
+        <p id="importStatus" class="status-line"></p>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel controls-panel">
+          <div class="panel-head">
+            <h2>Batch Settings</h2>
+            <p>These settings apply to the full export.</p>
+          </div>
+          <div class="control-grid">
+            <details class="settings-group" open>
+              <summary>Tag Shape</summary>
+              <div class="settings-fields">
+                <label title="The overall width of each nametag base.">Tag width (mm)<input id="tagWidth" type="number" step="0.5" value="74" title="The overall width of each nametag base."></label>
+                <label title="The overall height of each nametag base.">Tag height (mm)<input id="tagHeight" type="number" step="0.5" value="32" title="The overall height of each nametag base."></label>
+                <label title="How rounded the nametag corners should be.">Corner radius (mm)<input id="cornerRadius" type="number" step="0.5" value="4" title="How rounded the nametag corners should be."></label>
+                <label title="The thickness of the baseplate beneath all names, titles, and images.">Base thickness (mm)<input id="baseThickness" type="number" step="0.1" value="2" title="The thickness of the baseplate beneath all names, titles, and images."></label>
+                <label title="The height or depth of the text and logo features.">Relief height (mm)<input id="reliefHeight" type="number" step="0.1" value="0.6" title="The height or depth of the text and logo features."></label>
+                <label title="Choose whether text and logos are raised, engraved, or flush multi-material regions.">Style
+                  <select id="styleMode" title="Choose whether text and logos are raised, engraved, or flush multi-material regions.">
+                    <option value="flush_multimaterial">Flush multi-material</option>
+                    <option value="raised">Raised</option>
+                    <option value="engraved">Engraved</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+
+            <details class="settings-group" open>
+              <summary>Text & Layout</summary>
+              <div class="settings-fields">
+                <label title="The empty border between the tag edge and its content.">Margin (mm)<input id="margin" type="number" step="0.5" value="3" title="The empty border between the tag edge and its content."></label>
+                <label title="The intended letter height for the name. It only shrinks if the text would overflow.">Name target height (mm)<input id="nameHeight" type="number" step="0.5" value="8" title="The intended letter height for the name. It only shrinks if the text would overflow."></label>
+                <label title="The intended letter height for the title. It only shrinks if the text would overflow.">Title target height (mm)<input id="titleHeight" type="number" step="0.5" value="4.5" title="The intended letter height for the title. It only shrinks if the text would overflow."></label>
+                <label title="The square area reserved for an optional logo or image.">Image box (mm)<input id="imageBox" type="number" step="0.5" value="14" title="The square area reserved for an optional logo or image."></label>
+                <label title="Choose the font used for names and titles in both preview and export.">Font
+                  <select id="fontName" title="Choose the font used for names and titles in both preview and export.">
+                    <option value="verdana-bold">Verdana Bold</option>
+                    <option value="georgia-bold">Georgia Bold</option>
+                    <option value="courier-new-bold">Courier New Bold</option>
+                    <option value="arial-bold">Arial Bold</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+
+            <details class="settings-group">
+              <summary>Back Features</summary>
+              <div class="settings-fields">
+                <label title="Enable a centered rectangular recess on the back of the nametag for gluing in a magnet plate.">Magnet recess
+                  <input id="magnetRecessEnabled" type="checkbox" checked title="Enable a centered rectangular recess on the back of the nametag for gluing in a magnet plate.">
+                </label>
+                <label title="The width of the rectangular magnet recess on the back of the tag.">Recess width (mm)<input id="magnetRecessWidth" type="number" step="0.5" value="17" title="The width of the rectangular magnet recess on the back of the tag."></label>
+                <label title="The height of the rectangular magnet recess on the back of the tag.">Recess height (mm)<input id="magnetRecessHeight" type="number" step="0.5" value="8" title="The height of the rectangular magnet recess on the back of the tag."></label>
+                <label title="How deep the magnet recess cuts into the back of the baseplate.">Recess depth (mm)<input id="magnetRecessDepth" type="number" step="0.1" value="0.8" title="How deep the magnet recess cuts into the back of the baseplate."></label>
+              </div>
+            </details>
+
+            <details class="settings-group">
+              <summary>Plate & Preview</summary>
+              <div class="settings-fields">
+                <label title="The gap between nametags when they are laid out on the export plate.">Plate spacing (mm)<input id="plateSpacing" type="number" step="0.5" value="8" title="The gap between nametags when they are laid out on the export plate."></label>
+                <label title="The simulated printer bed width used to wrap tags into new rows on export.">Virtual bed width (mm)<input id="bedWidth" type="number" step="1" value="250" title="The simulated printer bed width used to wrap tags into new rows on export."></label>
+                <label title="Choose the preview color palette used in the app.">Color preset
+                  <select id="colorPreset" title="Choose the preview color palette used in the app.">
+                    <option value="midnight-copper">Midnight Copper</option>
+                    <option value="marine-ice">Marine Ice</option>
+                    <option value="forest-cream">Forest Cream</option>
+                    <option value="charcoal-signal">Charcoal Signal</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+          </div>
+        </aside>
+
+        <section class="panel preview-panel">
+          <div class="panel-head">
+            <h2>2D Preview</h2>
+            <p id="previewTitle">Select a row to preview.</p>
+          </div>
+          <canvas id="previewCanvas" width="900" height="420"></canvas>
+          <div id="previewMessages" class="message-list"></div>
+        </section>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel-head">
+          <h2>Imported Rows</h2>
+          <p>Rows with unresolved issues are excluded from export.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Name</th>
+                <th>Title</th>
+                <th>Image</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rowTableBody">
+              <tr><td colspan="5" class="empty-state">No folder loaded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
